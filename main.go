@@ -22,8 +22,6 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"path"
-	"regexp"
 	"runtime"
 	"strings"
 	"syscall"
@@ -68,6 +66,16 @@ func testUSBFunctionalityAvailableOnThisPlatform() (err error) {
 	return
 }
 
+// resourceName returns the extended resource name for a device type in the
+// given domain, or an error if the kubelet would reject the name.
+func resourceName(domain, deviceType string) (string, error) {
+	name := domain + "/" + deviceType
+	if errs := validation.IsQualifiedName(name); len(errs) > 0 {
+		return "", fmt.Errorf("device type must form a valid extended resource name: %s", strings.Join(errs, ", "))
+	}
+	return name, nil
+}
+
 // Main is the principal function for the binary, wrapped only by `main` for convenience.
 func Main() error {
 	if err := initConfig(); err != nil {
@@ -84,8 +92,6 @@ func Main() error {
 		return fmt.Errorf("failed to parse domain %q: %s", domain, strings.Join(errs, ", "))
 	}
 
-	deviceTypeFmt := "[a-z0-9][-a-z0-9]*[a-z0-9]"
-	deviceTypeRegexp := regexp.MustCompile("^" + deviceTypeFmt + "$")
 	var trim string
 	var shouldTestUSBAvailable bool
 	deviceSpecs, err := getConfiguredDevices()
@@ -96,10 +102,11 @@ func Main() error {
 		// Apply defaults.
 		deviceSpecs[i].Default()
 		trim = strings.TrimSpace(deviceSpecs[i].Name)
-		if !deviceTypeRegexp.MatchString(trim) {
-			return fmt.Errorf("failed to parse device %q; device type must match the regular expression %q", dsr.Name, deviceTypeFmt)
+		resource, err := resourceName(domain, trim)
+		if err != nil {
+			return fmt.Errorf("failed to parse device %q; %w", dsr.Name, err)
 		}
-		deviceSpecs[i].Name = path.Join(viper.GetString("domain"), trim)
+		deviceSpecs[i].Name = resource
 		for j, g := range deviceSpecs[i].Groups {
 			if len(g.Paths) > 0 && len(g.USBSpecs) > 0 {
 				return fmt.Errorf(
