@@ -234,19 +234,27 @@ func (gp *GenericPlugin) ListAndWatch(_ *v1beta1.Empty, stream v1beta1.DevicePlu
 	if _, err := gp.refreshDevices(); err != nil {
 		return err
 	}
+	ticker := time.NewTicker(deviceCheckInterval)
+	defer ticker.Stop()
 	ok := false
 	var err error
 	for {
 		if !ok {
 			res := new(v1beta1.ListAndWatchResponse)
+			gp.mu.Lock()
 			for _, dev := range gp.devices {
 				res.Devices = append(res.Devices, &v1beta1.Device{ID: dev.ID, Health: dev.Health})
 			}
+			gp.mu.Unlock()
 			if err := stream.Send(res); err != nil {
 				return err
 			}
 		}
-		<-time.After(deviceCheckInterval)
+		select {
+		case <-stream.Context().Done():
+			return nil
+		case <-ticker.C:
+		}
 		ok, err = gp.refreshDevices()
 		if err != nil {
 			return err
