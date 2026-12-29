@@ -144,7 +144,8 @@ Outer:
 		func(_ error) {
 			p.grpcServer.Stop()
 			// Drain the channel to clean up.
-			<-ch
+			drainErr := <-ch
+			_ = drainErr
 			if err := l.Close(); err != nil {
 
 				_ = level.Warn(p.logger).Log("msg", "encountered error while closing the listener", "err", err)
