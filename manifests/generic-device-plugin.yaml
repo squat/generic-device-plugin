@@ -106,12 +106,15 @@ spec:
           mountPath: /var/lib/kubelet/device-plugins
         - name: dev
           mountPath: /dev
+          readOnly: true
       volumes:
       - name: device-plugin
         hostPath:
           path: /var/lib/kubelet/device-plugins
+          type: Directory
       - name: dev
         hostPath:
           path: /dev
+          type: Directory
   updateStrategy:
     type: RollingUpdate
