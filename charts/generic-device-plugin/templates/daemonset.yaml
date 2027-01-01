@@ -39,6 +39,7 @@ spec:
         - name: generic-device-plugin
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          terminationMessagePath: /tmp/termination-log
           args:
           {{- if .Values.devices }}
           {{- range .Values.devices }}
@@ -124,6 +125,7 @@ spec:
             {{- if $mountDev }}
             - name: dev
               mountPath: /dev
+              readOnly: true
             {{- end }}
             {{- range .Values.hostPathMounts }}
             - name: {{ .name }}
@@ -136,10 +138,12 @@ spec:
         - name: device-plugin
           hostPath:
             path: /var/lib/kubelet/device-plugins
+            type: Directory
         {{- if $mountDev }}
         - name: dev
           hostPath:
             path: /dev
+            type: Directory
         {{- end }}
         {{- range .Values.hostPathMounts }}
         - name: {{ .name }}
