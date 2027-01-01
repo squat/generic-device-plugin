@@ -83,6 +83,7 @@ spec:
                 - path: /dev/snd/pcmC3D0c
                   mountPath: /dev/snd/pcmC0D0c
         name: generic-device-plugin
+        terminationMessagePath: /tmp/termination-log
         resources:
           requests:
             cpu: 50m
