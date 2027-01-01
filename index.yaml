@@ -3,6 +3,19 @@ entries:
   generic-device-plugin:
   - apiVersion: v2
     appVersion: 0.3.0
+    created: "2027-01-01T20:18:28.816957936Z"
+    description: A Helm chart for deploying the generic-device-plugin on Kubernetes
+    digest: fc826f0f722334fb04ab73c1958d3b944b1c01289b4c81fd9e597e12ffb78141
+    maintainers:
+    - name: squat
+      url: https://github.com/squat
+    name: generic-device-plugin
+    type: application
+    urls:
+    - https://github.com/squat/generic-device-plugin/releases/download/generic-device-plugin-0.2.2/generic-device-plugin-0.2.2.tgz
+    version: 0.2.2
+  - apiVersion: v2
+    appVersion: 0.3.0
     created: "2026-12-29T11:57:32.496543042Z"
     description: A Helm chart for deploying the generic-device-plugin on Kubernetes
     digest: 79dc464b2940b01d046c713a37e1b41e8fbf9bda88d81122ebf5d58a682d2673
@@ -66,4 +79,4 @@ entries:
     urls:
     - https://github.com/squat/generic-device-plugin/releases/download/generic-device-plugin-0.1.0/generic-device-plugin-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-29T11:57:32.49656023Z"
+generated: "2027-01-01T20:18:28.816977787Z"
